@@ -22,8 +22,8 @@ jobs:
           path: hub
       - name: Copy blogs to drafts
         run: |
-          mkdir -p hub/drafts
-          cp -r source/blogs/* hub/drafts/ 2>/dev/null || true
+          mkdir -p hub/drafts/3d-print-blogs
+          cp -r source/blogs/* hub/drafts/3d-print-blogs/ 2>/dev/null || true
       - name: Commit and push
         run: |
           cd hub

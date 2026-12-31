@@ -1,1 +1,50 @@
+name: Sync issue to BlogsR4uHub
+on:
+  issues:
+    types: [opened]
+permissions:
+  contents: read
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout BlogsR4uHub
+        uses: actions/checkout@v4
+        with:
+          repository: gituserc1140/BlogsR4uHub
+          token: ${{ secrets.BLOGS_HUB_TOKEN }}
+          path: hub
+      - name: Write blog file from issue
+        env:
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_URL: ${{ github.event.issue.html_url }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_DATE: ${{ github.event.issue.created_at }}
+        run: |
+          slug=$(echo "$ISSUE_TITLE" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-+|-+$//g' | cut -c1-60)
+          date=$(echo "$ISSUE_DATE" | cut -c1-10)
+          file="hub/drafts/${date}-issue-${ISSUE_NUMBER}-${slug}.md"
+          mkdir -p hub/drafts
+          {
+            echo "---"
+            echo "title: \"$ISSUE_TITLE\""
+            echo "project: 3d-print"
+            echo "status: draft"
+            echo "source_issue: $ISSUE_URL"
+            echo "---"
+            echo ""
+            echo "# $ISSUE_TITLE"
+            echo ""
+            echo "$ISSUE_BODY"
+          } > "$file"
+          echo "Wrote $file"
+      - name: Commit and push
+        run: |
+          cd hub
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add drafts/
+          git diff --cached --quiet || git commit -m "Add blog draft from issue #${{ github.event.issue.number }}"
+          git push
 

@@ -1,5 +1,5 @@
 name: Sync issue to BlogsR4uHub
-on:
+"on":
   issues:
     types: [opened]
 permissions:
@@ -47,4 +47,3 @@ jobs:
           git add drafts/
           git diff --cached --quiet || git commit -m "Add blog draft from issue #${{ github.event.issue.number }}"
           git push
-
